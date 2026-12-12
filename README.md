@@ -1,6 +1,6 @@
 # Pebble Fishing
 
-A fishing game for Pebble watches, written in C with the Pebble SDK. It currently opens straight into the default level, with one fish in the middle of the pond. There is no gameplay yet.
+A fishing game for Pebble watches, written in C with the Pebble SDK. It currently opens straight into a random level, with one fish in the middle of the pond. There is no gameplay yet.
 
 | Watch | Platform name | Screen |
 | --- | --- | --- |

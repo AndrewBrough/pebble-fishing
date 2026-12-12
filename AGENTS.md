@@ -72,7 +72,7 @@ tools/           - Scripts run by hand, such as the SVG to PDC converter
 ```
 ## Architecture
 
-- `src/c/main.c` starts the default level.
+- `src/c/main.c` starts a random level each time the app opens.
 - `src/c/level.c` is the table of levels (theme, size range, fish density, pond size).
 - `src/c/game.c` is the game window. `game_start(level)` opens it on any level. It owns the camera and the fish.
 - `src/c/fish.c` draws fish. All fish share one PDC image, which is scaled, rotated and recoloured for each draw.

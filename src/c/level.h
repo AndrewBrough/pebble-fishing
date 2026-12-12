@@ -28,7 +28,9 @@ typedef struct {
 } Level;
 
 typedef enum {
-  LEVEL_DEFAULT,
+  LEVEL_BLUE,
+  LEVEL_GREEN,
+  LEVEL_PURPLE,
   LEVEL_COUNT,
 } LevelId;
 
