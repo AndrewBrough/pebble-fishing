@@ -1,6 +1,6 @@
 # Pebble Fishing
 
-A fishing game for Pebble watches, written in C with the Pebble SDK. It currently opens straight into a random level, with one fish in the middle of the pond. There is no gameplay yet.
+A fishing game for Pebble watches, written in C with the Pebble SDK. It currently opens straight into a random level, with two fish swimming around a one-screen pond. There is no gameplay yet.
 
 | Watch | Platform name | Screen |
 | --- | --- | --- |
@@ -61,7 +61,16 @@ If you see "Connection refused", the emulator may still be starting, so run the 
 
 ## Change a level or the fish
 
-Levels are listed in `src/c/level.c`. Each one sets its colours, fish size range, fish density and pond size.
+Levels are listed in `src/c/level.c`. Each one sets:
+
+- `theme`: the water, fish fill and fish stroke colours.
+- `fish_density_percent`: how many fish are in the pond. 100 is one fish.
+- `fish_speed`: the shortest and longest distance a fish swims in one interval, in pixels.
+- `fish_interval`: the shortest and longest interval, in milliseconds. One swim takes one interval.
+- `fish_pause`: the fewest and most intervals a fish rests between swims.
+- `size_range`: the smallest and largest fish, in percent. Not used yet.
+
+The defaults are at the top of `src/c/level.h`.
 
 The fish artwork is `resources/fish.svg`. After changing it, convert it to the format the watch uses, then build:
 

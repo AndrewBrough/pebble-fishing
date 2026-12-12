@@ -2,12 +2,14 @@
 
 #include <pebble.h>
 
-// Level values are whole-number percentages: 100 means 1x. The watch has no
-// fast floating point.
+// Percentages are whole numbers: 100 means 1x. The watch has no fast floating
+// point.
 
-#define SIZE_RANGE_DEFAULT { .min_percent = 50, .max_percent = 200 }
-#define FISH_DENSITY_DEFAULT 100
-#define POND_SIZE_DEFAULT 5
+#define SIZE_RANGE_DEFAULT { .min = 50, .max = 200 }
+#define FISH_DENSITY_DEFAULT 200
+#define FISH_SPEED_DEFAULT { .min = 20, .max = 60 }
+#define FISH_INTERVAL_DEFAULT { .min = 2000, .max = 4000 }
+#define FISH_PAUSE_DEFAULT { .min = 1, .max = 3 }
 
 typedef struct {
   GColor water;
@@ -15,16 +17,19 @@ typedef struct {
   GColor fish_stroke;
 } Theme;
 
+// Both ends are included.
 typedef struct {
-  uint16_t min_percent;
-  uint16_t max_percent;
-} SizeRange;
+  uint16_t min;
+  uint16_t max;
+} Range;
 
 typedef struct {
   Theme theme;
-  SizeRange size_range;           // Fish scale; 100 is the size of fish.svg.
-  uint16_t fish_density_percent;  // 100 is one fish per screen of pond.
-  uint8_t pond_size;              // Pond width and height, in screens.
+  Range size_range;               // Fish scale, in percent. Not used yet.
+  uint16_t fish_density_percent;  // Fish in the pond; 100 is one fish.
+  Range fish_speed;               // Pixels a fish swims in one interval.
+  Range fish_interval;            // Milliseconds one swim takes.
+  Range fish_pause;               // Intervals a fish rests between swims.
 } Level;
 
 typedef enum {
@@ -37,4 +42,4 @@ typedef enum {
 const Level *level_get(LevelId id);
 
 // How many fish the level's density puts in its pond.
-uint32_t level_fish_count(const Level *level);
+uint16_t level_fish_count(const Level *level);

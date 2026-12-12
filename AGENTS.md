@@ -73,17 +73,18 @@ tools/           - Scripts run by hand, such as the SVG to PDC converter
 ## Architecture
 
 - `src/c/main.c` starts a random level each time the app opens.
-- `src/c/level.c` is the table of levels (theme, size range, fish density, pond size).
-- `src/c/game.c` is the game window. `game_start(level)` opens it on any level. It owns the camera and the fish.
+- `src/c/level.c` is the table of levels (theme, size range, fish density, fish speed, fish interval, fish pause).
+- `src/c/game.c` is the game window. `game_start(level)` opens it on any level. It owns the pond, and starts and stops it as the window appears and disappears.
+- `src/c/pond.c` holds the fish and moves them. Each swim is one SDK `Animation` lasting a random interval; when it ends, the fish rests on an `AppTimer` for a random number of intervals, then picks a new target inside the pond.
 - `src/c/fish.c` draws fish. All fish share one PDC image, which is scaled, rotated and recoloured for each draw.
 
-Scales and densities are whole-number percentages. Pond positions are in 1/8 pixel, and the camera is the pond position of the screen's top left corner.
+The pond is always exactly one screen. Scales and densities are whole-number percentages, fish speeds are pixels per interval, and intervals are milliseconds. Pond positions are in 1/8 pixel.
 
 Colours come from the Pebble colour picker's "sunlight" hex values. Look up the matching `GColor` name; `GColorFromHEX` gives the wrong colour for them.
 
 `resources/fish.pdc` is generated from `resources/fish.svg` by `tools/svg2pdc.py`. The SDK does not convert it during the build.
 
-Only one fish is spawned for now. There is no movement, input or level picker yet.
+A 1x fish is half the size of `fish.svg` (`SIZE_AT_1X_PERCENT` in `fish.c`). Every fish is 1x for now, so `size_range` is not used yet. There is no input or level picker yet.
 
 ## Agent Skill
 

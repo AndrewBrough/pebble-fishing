@@ -13,8 +13,8 @@ typedef struct {
 } PondPoint;
 
 typedef struct {
-  PondPoint position;      // Centre of the fish.
-  int32_t angle;           // 0 to TRIG_MAX_ANGLE, clockwise; 0 is as drawn in fish.svg.
+  PondPoint position;  // Centre of the fish.
+  int32_t heading;     // Where it's going: 0 is right, TRIG_MAX_ANGLE / 4 is down.
   uint16_t scale_percent;
 } Fish;
 
@@ -25,7 +25,8 @@ typedef struct FishArt FishArt;
 FishArt *fish_art_create(void);
 void fish_art_destroy(FishArt *art);
 
-// Draws a fish, or nothing if it is outside the view. camera is the pond
-// position of the view's top left corner.
-void fish_draw(GContext *ctx, FishArt *art, const Fish *fish, const Theme *theme,
-               PondPoint camera, GSize view);
+// How far the artwork can reach from a fish's position, whichever way the fish
+// faces. In pond units.
+int32_t fish_art_radius(const FishArt *art, uint16_t scale_percent);
+
+void fish_draw(GContext *ctx, FishArt *art, const Fish *fish, const Theme *theme);
