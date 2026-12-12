@@ -21,7 +21,13 @@
     },
     "messageKeys": [],
     "resources": {
-      "media": []
+      "media": [
+        {
+          "type": "raw",
+          "name": "FISH",
+          "file": "fish.pdc"
+        }
+      ]
     }
   }
 }

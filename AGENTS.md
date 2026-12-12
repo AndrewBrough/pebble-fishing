@@ -67,11 +67,23 @@ The `--vnc` flag enables a VNC-based display backend that doesn't require X11.
 src/c/           - C source files for the watchapp
 src/pkjs/        - PebbleKitJS files (currently empty)
 worker_src/c/    - Worker source files (optional, not present)
-resources/       - Images, fonts, and other resources (not present)
+resources/       - Fish artwork (SVG source and generated PDC)
+tools/           - Scripts run by hand, such as the SVG to PDC converter
 ```
 ## Architecture
 
-`src/c/main.c` holds `main()` and a single placeholder window that shows the title. There is no gameplay yet.
+- `src/c/main.c` starts the default level.
+- `src/c/level.c` is the table of levels (theme, size range, fish density, pond size).
+- `src/c/game.c` is the game window. `game_start(level)` opens it on any level. It owns the camera and the fish.
+- `src/c/fish.c` draws fish. All fish share one PDC image, which is scaled, rotated and recoloured for each draw.
+
+Scales and densities are whole-number percentages. Pond positions are in 1/8 pixel, and the camera is the pond position of the screen's top left corner.
+
+Colours come from the Pebble colour picker's "sunlight" hex values. Look up the matching `GColor` name; `GColorFromHEX` gives the wrong colour for them.
+
+`resources/fish.pdc` is generated from `resources/fish.svg` by `tools/svg2pdc.py`. The SDK does not convert it during the build.
+
+Only one fish is spawned for now. There is no movement, input or level picker yet.
 
 ## Agent Skill
 

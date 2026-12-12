@@ -1,6 +1,6 @@
 # Pebble Fishing
 
-A fishing game for Pebble watches, written in C with the Pebble SDK. It is currently a title screen with no gameplay.
+A fishing game for Pebble watches, written in C with the Pebble SDK. It currently opens straight into the default level, with one fish in the middle of the pond. There is no gameplay yet.
 
 | Watch | Platform name | Screen |
 | --- | --- | --- |
@@ -58,6 +58,16 @@ pebble kill
 `emu-button` accepts `back`, `up`, `select` and `down`. `pebble kill` stops all running emulators.
 
 If you see "Connection refused", the emulator may still be starting, so run the install again. If it keeps failing, run `pebble kill`, then `pebble wipe` (which clears the emulators' saved data), and install again.
+
+## Change a level or the fish
+
+Levels are listed in `src/c/level.c`. Each one sets its colours, fish size range, fish density and pond size.
+
+The fish artwork is `resources/fish.svg`. After changing it, convert it to the format the watch uses, then build:
+
+```sh
+python3 tools/svg2pdc.py resources/fish.svg resources/fish.pdc
+```
 
 ## Test
 
