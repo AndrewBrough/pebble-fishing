@@ -76,15 +76,19 @@ tools/           - Scripts run by hand, such as the SVG to PDC converter
 - `src/c/level.c` is the table of levels (theme, fish size, fish density, fish speed, fish interval, fish pause).
 - `src/c/game.c` is the game window. `game_start(level)` opens it on any level. It owns the pond, and starts and stops it as the window appears and disappears.
 - `src/c/pond.c` holds the fish and moves them. Each swim is one SDK `Animation` lasting a random interval; when it ends, the fish rests on an `AppTimer` for a random number of intervals, then picks a new target inside the pond.
-- `src/c/fish.c` draws fish. All fish share one PDC image, which is scaled, rotated and recoloured for each draw.
+- `src/c/art.c` loads a PDC image and draws it at any scale, angle and colour. All copies on screen share one image.
+- `src/c/fish.c` draws fish with the fish art.
+- `src/c/lure.c` is the lure fixed in the middle of the screen. `lure_bob()` runs the bob animation and sends out a ripple; `game.c` calls it on a tap anywhere or on SELECT.
 
 The pond is always exactly one screen. Scales and densities are whole-number percentages, fish speeds are pixels per interval, and intervals are milliseconds. Pond positions are in 1/8 pixel.
 
 Colours come from the Pebble colour picker's "sunlight" hex values. Look up the matching `GColor` name; `GColorFromHEX` gives the wrong colour for them.
 
-`resources/fish.pdc` is generated from `resources/fish.svg` by `tools/svg2pdc.py`. The SDK does not convert it during the build.
+Each `resources/*.pdc` is generated from the SVG of the same name by `tools/svg2pdc.py`. `lure.svg` is a redraw of `originals/lure.svg` using lines, because Figma exported the original as outlined shapes. The SDK does not convert it during the build.
 
-A 1x fish is half the size of `fish.svg` (`SIZE_AT_1X_PERCENT` in `fish.c`). Each fish gets a random scale from the level's `fish_size`, on top of that base size. There is no input or level picker yet.
+A 1x fish is half the size of `fish.svg` (`SIZE_AT_1X_PERCENT` in `fish.c`). Each fish gets a random scale from the level's `fish_size`, on top of that base size. There is no level picker yet, and ripples don't affect the fish yet.
+
+Tap gestures need `app_touch_navigation_enable(true)` as well as `window_set_touch_bridge_disabled(window, true)`. With only the second, which is all the SDK docs mention, the recognizer never fires. `pebble` has no command for simulating touch; click the emulator window, or send mouse events to an emulator started with `--vnc`.
 
 ## Agent Skill
 

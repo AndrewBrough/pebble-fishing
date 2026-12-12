@@ -10,8 +10,8 @@
 typedef struct {
   Pond *pond;
   Fish fish;
-  PondPoint from;
-  PondPoint to;
+  Position from;
+  Position to;
   Animation *animation;  // NULL unless swimming.
   AppTimer *rest_timer;  // NULL unless resting.
 } Swimmer;
@@ -19,7 +19,7 @@ typedef struct {
 struct Pond {
   const Level *level;
   Layer *layer;
-  FishArt *art;
+  Art *art;
   uint16_t num_swimmers;
   Swimmer swimmers[];
 };
@@ -29,32 +29,32 @@ static int32_t prv_random_in(Range range) {
 }
 
 // Whether a fish at this point is completely on screen, whichever way it faces.
-static bool prv_is_in_pond(const Pond *pond, PondPoint point, int32_t fish_radius) {
+static bool prv_is_in_pond(const Pond *pond, Position point, int32_t radius) {
   const GSize size = layer_get_bounds(pond->layer).size;
-  const int32_t half_w = size.w * POND_UNITS_PER_PIXEL / 2;
-  const int32_t half_h = size.h * POND_UNITS_PER_PIXEL / 2;
+  const int32_t half_w = size.w * UNITS_PER_PIXEL / 2;
+  const int32_t half_h = size.h * UNITS_PER_PIXEL / 2;
   const int32_t dx = point.x - half_w;
   const int32_t dy = point.y - half_h;
 #if defined(PBL_ROUND)
-  const int32_t reach = half_w - fish_radius;
+  const int32_t reach = half_w - radius;
   return abs(dx) <= reach && abs(dy) <= reach && dx * dx + dy * dy <= reach * reach;
 #else
-  return abs(dx) <= half_w - fish_radius && abs(dy) <= half_h - fish_radius;
+  return abs(dx) <= half_w - radius && abs(dy) <= half_h - radius;
 #endif
 }
 
-static PondPoint prv_random_point(const Pond *pond, int32_t fish_radius) {
+static Position prv_random_point(const Pond *pond, int32_t radius) {
   const GSize size = layer_get_bounds(pond->layer).size;
-  const int32_t w = size.w * POND_UNITS_PER_PIXEL;
-  const int32_t h = size.h * POND_UNITS_PER_PIXEL;
+  const int32_t w = size.w * UNITS_PER_PIXEL;
+  const int32_t h = size.h * UNITS_PER_PIXEL;
 
   for (int i = 0; i < MAX_TARGET_TRIES; i++) {
-    const PondPoint point = { .x = rand() % w, .y = rand() % h };
-    if (prv_is_in_pond(pond, point, fish_radius)) {
+    const Position point = { .x = rand() % w, .y = rand() % h };
+    if (prv_is_in_pond(pond, point, radius)) {
       return point;
     }
   }
-  return (PondPoint) { .x = w / 2, .y = h / 2 };
+  return (Position) { .x = w / 2, .y = h / 2 };
 }
 
 // Picks where to swim next. The pond has no inward corners, so if both ends of
@@ -62,13 +62,13 @@ static PondPoint prv_random_point(const Pond *pond, int32_t fish_radius) {
 static void prv_choose_target(Swimmer *swimmer) {
   const Pond *pond = swimmer->pond;
   Fish *fish = &swimmer->fish;
-  const int32_t radius = fish_art_radius(pond->art, fish->scale_percent);
+  const int32_t radius = fish_radius(pond->art, fish->scale_percent);
 
   swimmer->from = fish->position;
   for (int i = 0; i < MAX_TARGET_TRIES; i++) {
     const int32_t heading = rand() % TRIG_MAX_ANGLE;
-    const int32_t distance = prv_random_in(pond->level->fish_speed) * POND_UNITS_PER_PIXEL;
-    const PondPoint target = {
+    const int32_t distance = prv_random_in(pond->level->fish_speed) * UNITS_PER_PIXEL;
+    const Position target = {
       .x = swimmer->from.x + distance * cos_lookup(heading) / TRIG_MAX_RATIO,
       .y = swimmer->from.y + distance * sin_lookup(heading) / TRIG_MAX_RATIO,
     };
@@ -86,10 +86,10 @@ static void prv_choose_target(Swimmer *swimmer) {
 
 static void prv_swim_update(Animation *animation, const AnimationProgress progress) {
   Swimmer *swimmer = animation_get_context(animation);
-  const PondPoint from = swimmer->from;
-  const PondPoint to = swimmer->to;
+  const Position from = swimmer->from;
+  const Position to = swimmer->to;
 
-  swimmer->fish.position = (PondPoint) {
+  swimmer->fish.position = (Position) {
     .x = from.x + (to.x - from.x) * progress / ANIMATION_NORMALIZED_MAX,
     .y = from.y + (to.y - from.y) * progress / ANIMATION_NORMALIZED_MAX,
   };
@@ -142,7 +142,7 @@ Pond *pond_create(const Level *level, Layer *layer) {
   }
   pond->level = level;
   pond->layer = layer;
-  pond->art = fish_art_create();
+  pond->art = art_create(RESOURCE_ID_FISH);
   if (!pond->art) {
     free(pond);
     return NULL;
@@ -154,7 +154,7 @@ Pond *pond_create(const Level *level, Layer *layer) {
     swimmer->pond = pond;
     swimmer->fish.scale_percent = prv_random_in(level->fish_size);
     swimmer->fish.position =
-        prv_random_point(pond, fish_art_radius(pond->art, swimmer->fish.scale_percent));
+        prv_random_point(pond, fish_radius(pond->art, swimmer->fish.scale_percent));
   }
   return pond;
 }
@@ -164,7 +164,7 @@ void pond_destroy(Pond *pond) {
     return;
   }
   pond_stop(pond);
-  fish_art_destroy(pond->art);
+  art_destroy(pond->art);
   free(pond);
 }
 

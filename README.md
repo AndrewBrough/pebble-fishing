@@ -1,6 +1,6 @@
 # Pebble Fishing
 
-A fishing game for Pebble watches, written in C with the Pebble SDK. It currently opens straight into a random level, with two fish swimming around a one-screen pond. There is no gameplay yet.
+A fishing game for Pebble watches, written in C with the Pebble SDK. It currently opens straight into a random level, with two fish swimming around a one-screen pond and a lure in the middle. Tap anywhere, or press SELECT, to bob the lure and send out a ripple. There is no catching yet.
 
 | Watch | Platform name | Screen |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ pebble kill
 
 If you see "Connection refused", the emulator may still be starting, so run the install again. If it keeps failing, run `pebble kill`, then `pebble wipe` (which clears the emulators' saved data), and install again.
 
-## Change a level or the fish
+## Change a level or the artwork
 
 Levels are listed in `src/c/level.c`. Each one sets:
 
@@ -72,10 +72,11 @@ Levels are listed in `src/c/level.c`. Each one sets:
 
 The defaults are at the top of `src/c/level.h`.
 
-The fish artwork is `resources/fish.svg`. After changing it, convert it to the format the watch uses, then build:
+The artwork is `resources/fish.svg` and `resources/lure.svg`. After changing one, convert it to the format the watch uses, then build. Draw with lines rather than outlined shapes; in Figma, don't use Outline Stroke.
 
 ```sh
 python3 tools/svg2pdc.py resources/fish.svg resources/fish.pdc
+python3 tools/svg2pdc.py resources/lure.svg resources/lure.pdc
 ```
 
 ## Test

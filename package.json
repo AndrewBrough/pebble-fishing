@@ -26,6 +26,11 @@
           "type": "raw",
           "name": "FISH",
           "file": "fish.pdc"
+        },
+        {
+          "type": "raw",
+          "name": "LURE",
+          "file": "lure.pdc"
         }
       ]
     }
