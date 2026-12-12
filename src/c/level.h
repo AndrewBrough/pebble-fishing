@@ -5,7 +5,7 @@
 // Percentages are whole numbers: 100 means 1x. The watch has no fast floating
 // point.
 
-#define SIZE_RANGE_DEFAULT { .min = 50, .max = 200 }
+#define FISH_SIZE_DEFAULT { .min = 50, .max = 200 }
 #define FISH_DENSITY_DEFAULT 200
 #define FISH_SPEED_DEFAULT { .min = 20, .max = 60 }
 #define FISH_INTERVAL_DEFAULT { .min = 2000, .max = 4000 }
@@ -25,7 +25,7 @@ typedef struct {
 
 typedef struct {
   Theme theme;
-  Range size_range;               // Fish scale, in percent. Not used yet.
+  Range fish_size;                // Percent of the base size set in fish.c.
   uint16_t fish_density_percent;  // Fish in the pond; 100 is one fish.
   Range fish_speed;               // Pixels a fish swims in one interval.
   Range fish_interval;            // Milliseconds one swim takes.

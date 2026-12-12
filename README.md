@@ -68,7 +68,7 @@ Levels are listed in `src/c/level.c`. Each one sets:
 - `fish_speed`: the shortest and longest distance a fish swims in one interval, in pixels.
 - `fish_interval`: the shortest and longest interval, in milliseconds. One swim takes one interval.
 - `fish_pause`: the fewest and most intervals a fish rests between swims.
-- `size_range`: the smallest and largest fish, in percent. Not used yet.
+- `fish_size`: the smallest and largest fish, in percent of the normal size. Each fish gets a random size in this range.
 
 The defaults are at the top of `src/c/level.h`.
 

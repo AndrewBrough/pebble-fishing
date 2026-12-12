@@ -152,7 +152,7 @@ Pond *pond_create(const Level *level, Layer *layer) {
   for (uint16_t i = 0; i < count; i++) {
     Swimmer *swimmer = &pond->swimmers[i];
     swimmer->pond = pond;
-    swimmer->fish.scale_percent = 100;
+    swimmer->fish.scale_percent = prv_random_in(level->fish_size);
     swimmer->fish.position =
         prv_random_point(pond, fish_art_radius(pond->art, swimmer->fish.scale_percent));
   }

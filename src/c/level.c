@@ -10,7 +10,7 @@ static const Level s_levels[LEVEL_COUNT] = {
             .fish_fill = {.argb = GColorOxfordBlueARGB8},      // Sunlight 001E41
             .fish_stroke = {.argb = GColorBlackARGB8},         // Sunlight 000000
         },
-        .size_range = SIZE_RANGE_DEFAULT,
+        .fish_size = FISH_SIZE_DEFAULT,
         .fish_density_percent = FISH_DENSITY_DEFAULT,
         .fish_speed = FISH_SPEED_DEFAULT,
         .fish_interval = FISH_INTERVAL_DEFAULT,
@@ -22,7 +22,7 @@ static const Level s_levels[LEVEL_COUNT] = {
             .fish_fill = {.argb = GColorMintGreenARGB8},
             .fish_stroke = {.argb = GColorBlackARGB8},
         },
-        .size_range = SIZE_RANGE_DEFAULT,
+        .fish_size = FISH_SIZE_DEFAULT,
         .fish_density_percent = FISH_DENSITY_DEFAULT,
         .fish_speed = FISH_SPEED_DEFAULT,
         .fish_interval = FISH_INTERVAL_DEFAULT,
@@ -34,7 +34,7 @@ static const Level s_levels[LEVEL_COUNT] = {
             .fish_fill = {.argb = GColorLavenderIndigoARGB8},
             .fish_stroke = {.argb = GColorBlackARGB8},
         },
-        .size_range = SIZE_RANGE_DEFAULT,
+        .fish_size = FISH_SIZE_DEFAULT,
         .fish_density_percent = FISH_DENSITY_DEFAULT,
         .fish_speed = FISH_SPEED_DEFAULT,
         .fish_interval = FISH_INTERVAL_DEFAULT,
