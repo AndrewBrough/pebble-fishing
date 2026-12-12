@@ -12,7 +12,9 @@
 
 // Ripples grow at a steady speed until they have left the screen.
 #define RIPPLE_PIXELS_PER_SECOND 80
-#define RIPPLE_STROKE_WIDTH 3
+// They thin out on the way, reaching the end width by the nearest screen edge.
+#define RIPPLE_START_WIDTH 3
+#define RIPPLE_END_WIDTH 1
 #define MAX_RIPPLES 6
 
 typedef struct {
@@ -39,17 +41,27 @@ static GPoint prv_centre(const Lure *lure) {
 static int32_t prv_ripple_max_radius(const Lure *lure) {
   const GPoint centre = prv_centre(lure);
 #if defined(PBL_ROUND)
-  return centre.x + RIPPLE_STROKE_WIDTH;
+  return centre.x + RIPPLE_END_WIDTH;
 #else
   // Never less than the true diagonal: the longer side plus half the shorter.
   const int32_t longer = centre.x > centre.y ? centre.x : centre.y;
   const int32_t shorter = centre.x > centre.y ? centre.y : centre.x;
-  return longer + shorter / 2 + RIPPLE_STROKE_WIDTH;
+  return longer + shorter / 2 + RIPPLE_END_WIDTH;
 #endif
 }
 
 static int32_t prv_between(int32_t from, int32_t to, int32_t elapsed, int32_t duration) {
   return from + (to - from) * elapsed / duration;
+}
+
+static int32_t prv_ripple_width(const Lure *lure, int32_t radius) {
+  const GPoint centre = prv_centre(lure);
+  const int32_t edge = centre.x < centre.y ? centre.x : centre.y;
+  if (radius >= edge) {
+    return RIPPLE_END_WIDTH;
+  }
+  // Widths are whole pixels, so each one gets an equal share of the distance.
+  return RIPPLE_START_WIDTH - radius * (RIPPLE_START_WIDTH - RIPPLE_END_WIDTH + 1) / edge;
 }
 
 static void prv_bob_update(Animation *animation, const AnimationProgress progress) {
@@ -153,10 +165,14 @@ void lure_draw(Lure *lure, GContext *ctx) {
   const GPoint centre = prv_centre(lure);
 
   graphics_context_set_stroke_color(ctx, GColorWhite);
-  graphics_context_set_stroke_width(ctx, RIPPLE_STROKE_WIDTH);
   for (int i = 0; i < MAX_RIPPLES; i++) {
-    if (lure->ripples[i].animation && lure->ripples[i].radius > 0) {
-      graphics_draw_circle(ctx, centre, lure->ripples[i].radius);
+    const int32_t radius = lure->ripples[i].radius;
+    if (lure->ripples[i].animation && radius > 0) {
+      // A full arc, because graphics_draw_circle() can't draw even widths.
+      graphics_context_set_stroke_width(ctx, prv_ripple_width(lure, radius));
+      const int32_t size = radius * 2 + 1;
+      graphics_draw_arc(ctx, GRect(centre.x - radius, centre.y - radius, size, size),
+                        GOvalScaleModeFitCircle, 0, TRIG_MAX_ANGLE);
     }
   }
 
