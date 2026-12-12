@@ -69,6 +69,7 @@ Levels are listed in `src/c/level.c`. Each one sets:
 - `fish_interval`: the shortest and longest interval, in milliseconds. One swim takes one interval.
 - `fish_pause`: the fewest and most intervals a fish rests between swims.
 - `lure_affect_rate`: the percent chance that a ripple draws a fish it hits toward the lure.
+- `lure_cooldown`: the longest wait between bobs, in milliseconds. The lure is also ready again as soon as the backlight goes off.
 - `fish_size`: the smallest and largest fish, in percent of the normal size. Each fish gets a random size in this range.
 
 The defaults are at the top of `src/c/level.h`.

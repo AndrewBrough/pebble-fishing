@@ -16,11 +16,12 @@ static const Level s_levels[LEVEL_COUNT] = {
         .fish_interval = FISH_INTERVAL_DEFAULT,
         .fish_pause = FISH_PAUSE_DEFAULT,
         .lure_affect_rate = LURE_AFFECT_RATE_DEFAULT,
+        .lure_cooldown = LURE_COOLDOWN_DEFAULT,
     },
     [LEVEL_GREEN] = {
         .theme = {
-            .water = {.argb = GColorScreaminGreenARGB8},
-            .fish_fill = {.argb = GColorMintGreenARGB8},
+            .water = {.argb = GColorKellyGreenARGB8},
+            .fish_fill = {.argb = GColorDarkGreenARGB8},
             .fish_stroke = {.argb = GColorBlackARGB8},
         },
         .fish_size = FISH_SIZE_DEFAULT,
@@ -29,11 +30,12 @@ static const Level s_levels[LEVEL_COUNT] = {
         .fish_interval = FISH_INTERVAL_DEFAULT,
         .fish_pause = FISH_PAUSE_DEFAULT,
         .lure_affect_rate = LURE_AFFECT_RATE_DEFAULT,
+        .lure_cooldown = LURE_COOLDOWN_DEFAULT,
     },
     [LEVEL_PURPLE] = {
         .theme = {
-            .water = {.argb = GColorVividVioletARGB8},
-            .fish_fill = {.argb = GColorLavenderIndigoARGB8},
+            .water = {.argb = GColorImperialPurpleARGB8},
+            .fish_fill = {.argb = GColorBulgarianRoseARGB8},
             .fish_stroke = {.argb = GColorBlackARGB8},
         },
         .fish_size = FISH_SIZE_DEFAULT,
@@ -42,6 +44,7 @@ static const Level s_levels[LEVEL_COUNT] = {
         .fish_interval = FISH_INTERVAL_DEFAULT,
         .fish_pause = FISH_PAUSE_DEFAULT,
         .lure_affect_rate = LURE_AFFECT_RATE_DEFAULT,
+        .lure_cooldown = LURE_COOLDOWN_DEFAULT,
     },
 };
 

@@ -10,6 +10,7 @@ typedef struct {
   Pond *pond;
   Lure *lure;
   Recognizer *tap;
+  AppTimer *cooldown;  // NULL when the lure is ready to bob.
 } Game;
 
 static void prv_pond_update_proc(Layer *layer, GContext *ctx) {
@@ -22,10 +23,33 @@ static void prv_pond_update_proc(Layer *layer, GContext *ctx) {
   }
 }
 
+static void prv_cooldown_done(void *context) {
+  Game *game = context;
+  game->cooldown = NULL;
+}
+
+static void prv_reset_cooldown(Game *game) {
+  if (game->cooldown) {
+    app_timer_cancel(game->cooldown);
+    game->cooldown = NULL;
+  }
+}
+
+// The lure is ready again when the backlight goes off or the level's cooldown
+// ends, whichever is first. The light may never come on, so it can't be the
+// only reset.
+static void prv_backlight_handler(bool on) {
+  if (!on) {
+    // Only the top window subscribes, so that window is the game.
+    prv_reset_cooldown(window_get_user_data(window_stack_get_top_window()));
+  }
+}
+
 static void prv_bob(Window *window) {
   Game *game = window_get_user_data(window);
-  if (game->lure) {
+  if (game->lure && !game->cooldown) {
     lure_bob(game->lure);
+    game->cooldown = app_timer_register(game->level->lure_cooldown, prv_cooldown_done, game);
   }
 }
 
@@ -73,10 +97,13 @@ static void prv_window_appear(Window *window) {
   if (game->pond) {
     pond_start(game->pond);
   }
+  backlight_service_subscribe(prv_backlight_handler);
 }
 
 static void prv_window_disappear(Window *window) {
   Game *game = window_get_user_data(window);
+  backlight_service_unsubscribe();
+  prv_reset_cooldown(game);
   if (game->pond) {
     pond_stop(game->pond);
   }

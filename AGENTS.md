@@ -73,12 +73,12 @@ tools/           - Scripts run by hand, such as the SVG to PDC converter
 ## Architecture
 
 - `src/c/main.c` starts a random level each time the app opens.
-- `src/c/level.c` is the table of levels (theme, fish size, fish density, fish speed, fish interval, fish pause, lure affect rate).
+- `src/c/level.c` is the table of levels (theme, fish size, fish density, fish speed, fish interval, fish pause, lure affect rate, lure cooldown).
 - `src/c/game.c` is the game window. `game_start(level)` opens it on any level. It owns the pond, and starts and stops it as the window appears and disappears.
 - `src/c/pond.c` holds the fish and moves them. Each swim is one SDK `Animation` lasting a random interval; when it ends, the fish rests on an `AppTimer` for a random number of intervals, then picks a new target inside the pond.
 - `src/c/art.c` loads a PDC image and draws it at any scale, angle and colour. All copies on screen share one image.
 - `src/c/fish.c` draws fish with the fish art.
-- `src/c/lure.c` is the lure fixed in the middle of the screen. `lure_bob()` runs the bob animation and sends out a ripple; `game.c` calls it on a tap anywhere or on SELECT.
+- `src/c/lure.c` is the lure fixed in the middle of the screen. `lure_bob()` runs the bob animation and sends out a ripple; `game.c` calls it on a tap anywhere or on SELECT, then ignores input until the backlight goes off or `lure_cooldown` ends, whichever is first.
 
 The pond is always exactly one screen. Scales and densities are whole-number percentages, fish speeds are pixels per interval, and intervals are milliseconds. Pond positions are in 1/8 pixel.
 
