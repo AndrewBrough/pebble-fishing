@@ -1,0 +1,27 @@
+{
+  "name": "pebble-fishing",
+  "author": "Andrew Brough",
+  "version": "1.0.0",
+  "keywords": [
+    "pebble-app"
+  ],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "Pebble Fishing",
+    "uuid": "9e9cae09-05ea-4866-a5e4-bf818d1da2c6",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "emery",
+      "gabbro"
+    ],
+    "watchapp": {
+      "watchface": false
+    },
+    "messageKeys": [],
+    "resources": {
+      "media": []
+    }
+  }
+}
