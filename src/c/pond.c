@@ -14,6 +14,7 @@ typedef struct {
   Position to;
   Animation *animation;  // NULL unless swimming.
   AppTimer *rest_timer;  // NULL unless resting.
+  uint8_t ripples_hit;   // One bit per ripple id.
 } Swimmer;
 
 struct Pond {
@@ -120,9 +121,8 @@ static void prv_swim_stopped(Animation *animation, bool finished, void *context)
   }
 }
 
-static void prv_swim(Swimmer *swimmer) {
-  prv_choose_target(swimmer);
-
+// Swims to the target already chosen.
+static void prv_start_swim(Swimmer *swimmer) {
   swimmer->animation = animation_create();
   animation_set_implementation(swimmer->animation, &s_swim);
   animation_set_duration(swimmer->animation, prv_random_in(swimmer->pond->level->fish_interval));
@@ -131,6 +131,55 @@ static void prv_swim(Swimmer *swimmer) {
   animation_set_handlers(swimmer->animation,
                          (AnimationHandlers) { .stopped = prv_swim_stopped }, swimmer);
   animation_schedule(swimmer->animation);
+}
+
+static void prv_swim(Swimmer *swimmer) {
+  prv_choose_target(swimmer);
+  prv_start_swim(swimmer);
+}
+
+// Ends the current swim or rest, leaving the fish where it is.
+static void prv_interrupt(Swimmer *swimmer) {
+  animation_unschedule(swimmer->animation);
+  if (swimmer->rest_timer) {
+    app_timer_cancel(swimmer->rest_timer);
+    swimmer->rest_timer = NULL;
+  }
+}
+
+static int32_t prv_distance(Position a, Position b) {
+  const int32_t dx = a.x - b.x;
+  const int32_t dy = a.y - b.y;
+  const int32_t squared = dx * dx + dy * dy;
+  // Newton's method, starting above the answer.
+  int32_t root = abs(dx) + abs(dy);
+  while (root * root > squared) {
+    root = (root + squared / root) / 2;
+  }
+  return root;
+}
+
+// Drops what the fish is doing and swims a normal distance toward the lure,
+// stopping there rather than going past.
+static void prv_swim_to_lure(Swimmer *swimmer, Position lure) {
+  prv_interrupt(swimmer);
+
+  const Position from = swimmer->fish.position;
+  const int32_t to_lure = prv_distance(from, lure);
+  const int32_t distance = prv_random_in(swimmer->pond->level->fish_speed) * UNITS_PER_PIXEL;
+
+  swimmer->from = from;
+  swimmer->to = lure;
+  if (distance < to_lure) {
+    swimmer->to = (Position) {
+      .x = from.x + (lure.x - from.x) * distance / to_lure,
+      .y = from.y + (lure.y - from.y) * distance / to_lure,
+    };
+  }
+  if (to_lure > 0) {
+    swimmer->fish.heading = atan2_lookup(lure.y - from.y, lure.x - from.x);
+  }
+  prv_start_swim(swimmer);
 }
 
 Pond *pond_create(const Level *level, Layer *layer) {
@@ -178,11 +227,28 @@ void pond_start(Pond *pond) {
 
 void pond_stop(Pond *pond) {
   for (uint16_t i = 0; i < pond->num_swimmers; i++) {
+    prv_interrupt(&pond->swimmers[i]);
+  }
+}
+
+void pond_ripple_start(Pond *pond, uint8_t id) {
+  for (uint16_t i = 0; i < pond->num_swimmers; i++) {
+    pond->swimmers[i].ripples_hit &= ~(1 << id);
+  }
+}
+
+void pond_ripple_spread(Pond *pond, uint8_t id, GPoint lure, int32_t radius) {
+  const Position centre = { .x = lure.x * UNITS_PER_PIXEL, .y = lure.y * UNITS_PER_PIXEL };
+
+  for (uint16_t i = 0; i < pond->num_swimmers; i++) {
     Swimmer *swimmer = &pond->swimmers[i];
-    animation_unschedule(swimmer->animation);
-    if (swimmer->rest_timer) {
-      app_timer_cancel(swimmer->rest_timer);
-      swimmer->rest_timer = NULL;
+    if ((swimmer->ripples_hit & (1 << id)) ||
+        prv_distance(swimmer->fish.position, centre) > radius * UNITS_PER_PIXEL) {
+      continue;
+    }
+    swimmer->ripples_hit |= 1 << id;
+    if (rand() % 100 < pond->level->lure_affect_rate) {
+      prv_swim_to_lure(swimmer, centre);
     }
   }
 }

@@ -15,7 +15,7 @@
 // They thin out on the way, reaching the end width by the nearest screen edge.
 #define RIPPLE_START_WIDTH 3
 #define RIPPLE_END_WIDTH 1
-#define MAX_RIPPLES 6
+#define MAX_RIPPLES 6  // The pond allows up to 8.
 
 typedef struct {
   Lure *lure;
@@ -25,6 +25,7 @@ typedef struct {
 
 struct Lure {
   Layer *layer;
+  Pond *pond;
   Art *art;
   int32_t scale_percent;
   Animation *bob;  // NULL unless bobbing.
@@ -88,8 +89,12 @@ static void prv_bob_stopped(Animation *animation, bool finished, void *context) 
 
 static void prv_ripple_update(Animation *animation, const AnimationProgress progress) {
   Ripple *ripple = animation_get_context(animation);
-  ripple->radius = prv_ripple_max_radius(ripple->lure) * progress / ANIMATION_NORMALIZED_MAX;
-  layer_mark_dirty(ripple->lure->layer);
+  Lure *lure = ripple->lure;
+  ripple->radius = prv_ripple_max_radius(lure) * progress / ANIMATION_NORMALIZED_MAX;
+  if (lure->pond) {
+    pond_ripple_spread(lure->pond, ripple - lure->ripples, prv_centre(lure), ripple->radius);
+  }
+  layer_mark_dirty(lure->layer);
 }
 
 static void prv_ripple_stopped(Animation *animation, bool finished, void *context) {
@@ -111,13 +116,14 @@ static Animation *prv_animate(const AnimationImplementation *implementation, uin
   return animation;
 }
 
-Lure *lure_create(Layer *layer) {
+Lure *lure_create(Layer *layer, Pond *pond) {
   Lure *lure = calloc(1, sizeof(Lure));
   if (!lure) {
     APP_LOG(APP_LOG_LEVEL_ERROR, "Not enough memory for the lure");
     return NULL;
   }
   lure->layer = layer;
+  lure->pond = pond;
   lure->scale_percent = 100;
   lure->art = art_create(RESOURCE_ID_LURE);
   if (!lure->art) {
@@ -149,6 +155,9 @@ void lure_bob(Lure *lure) {
   lure->next_ripple = (lure->next_ripple + 1) % MAX_RIPPLES;
   animation_unschedule(ripple->animation);
   ripple->radius = 0;
+  if (lure->pond) {
+    pond_ripple_start(lure->pond, ripple - lure->ripples);
+  }
   ripple->animation =
       prv_animate(&s_ripple, prv_ripple_max_radius(lure) * 1000 / RIPPLE_PIXELS_PER_SECOND,
                   prv_ripple_stopped, ripple);

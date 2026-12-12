@@ -73,7 +73,7 @@ tools/           - Scripts run by hand, such as the SVG to PDC converter
 ## Architecture
 
 - `src/c/main.c` starts a random level each time the app opens.
-- `src/c/level.c` is the table of levels (theme, fish size, fish density, fish speed, fish interval, fish pause).
+- `src/c/level.c` is the table of levels (theme, fish size, fish density, fish speed, fish interval, fish pause, lure affect rate).
 - `src/c/game.c` is the game window. `game_start(level)` opens it on any level. It owns the pond, and starts and stops it as the window appears and disappears.
 - `src/c/pond.c` holds the fish and moves them. Each swim is one SDK `Animation` lasting a random interval; when it ends, the fish rests on an `AppTimer` for a random number of intervals, then picks a new target inside the pond.
 - `src/c/art.c` loads a PDC image and draws it at any scale, angle and colour. All copies on screen share one image.
@@ -86,7 +86,9 @@ Colours come from the Pebble colour picker's "sunlight" hex values. Look up the 
 
 Each `resources/*.pdc` is generated from the SVG of the same name by `tools/svg2pdc.py`. `lure.svg` is a redraw of `originals/lure.svg` using lines, because Figma exported the original as outlined shapes. The SDK does not convert it during the build.
 
-A 1x fish is half the size of `fish.svg` (`SIZE_AT_1X_PERCENT` in `fish.c`). Each fish gets a random scale from the level's `fish_size`, on top of that base size. There is no level picker yet, and ripples don't affect the fish yet.
+A 1x fish is half the size of `fish.svg` (`SIZE_AT_1X_PERCENT` in `fish.c`). Each fish gets a random scale from the level's `fish_size`, on top of that base size. Each ripple hits each fish once, as it passes the fish's centre. `lure_affect_rate` is the chance that the hit interrupts the fish's swim or rest and starts a normal swim toward the lure.
+
+There is no level picker or catching yet.
 
 Tap gestures need `app_touch_navigation_enable(true)` as well as `window_set_touch_bridge_disabled(window, true)`. With only the second, which is all the SDK docs mention, the recognizer never fires. `pebble` has no command for simulating touch; click the emulator window, or send mouse events to an emulator started with `--vnc`.
 

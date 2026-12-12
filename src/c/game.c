@@ -58,7 +58,7 @@ static void prv_window_load(Window *window) {
   layer_add_child(root, game->pond_layer);
 
   game->pond = pond_create(game->level, game->pond_layer);
-  game->lure = lure_create(game->pond_layer);
+  game->lure = lure_create(game->pond_layer, game->pond);
 
   // Gestures only reach an app that opts in. Turning off the bridge for this
   // window then stops the system turning them into button presses.

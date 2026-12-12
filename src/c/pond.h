@@ -16,4 +16,10 @@ void pond_destroy(Pond *pond);
 void pond_start(Pond *pond);
 void pond_stop(Pond *pond);
 
+// A ripple spreading from the lure. Each one hits each fish once, as it passes
+// the fish's centre, and may draw it toward the lure. Ids are 0 to 7; start
+// makes an id ready to use again.
+void pond_ripple_start(Pond *pond, uint8_t id);
+void pond_ripple_spread(Pond *pond, uint8_t id, GPoint lure, int32_t radius);
+
 void pond_draw(Pond *pond, GContext *ctx);

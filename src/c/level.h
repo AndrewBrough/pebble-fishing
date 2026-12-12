@@ -10,6 +10,7 @@
 #define FISH_SPEED_DEFAULT { .min = 20, .max = 60 }
 #define FISH_INTERVAL_DEFAULT { .min = 2000, .max = 4000 }
 #define FISH_PAUSE_DEFAULT { .min = 1, .max = 3 }
+#define LURE_AFFECT_RATE_DEFAULT 30
 
 typedef struct {
   GColor water;
@@ -30,6 +31,7 @@ typedef struct {
   Range fish_speed;               // Pixels a fish swims in one interval.
   Range fish_interval;            // Milliseconds one swim takes.
   Range fish_pause;               // Intervals a fish rests between swims.
+  uint8_t lure_affect_rate;       // Percent chance that a ripple draws a fish it hits.
 } Level;
 
 typedef enum {

@@ -1,13 +1,15 @@
 #pragma once
 
 #include <pebble.h>
+#include "pond.h"
 
 // The lure in the middle of the screen, and the ripples it makes.
 typedef struct Lure Lure;
 
 // The lure sits at the centre of the layer, which is redrawn whenever the lure
-// or a ripple changes. Returns NULL if it can't be loaded.
-Lure *lure_create(Layer *layer);
+// or a ripple changes. Ripples affect the fish in the pond, which must outlive
+// the lure and can be NULL. Returns NULL if the lure can't be loaded.
+Lure *lure_create(Layer *layer, Pond *pond);
 void lure_destroy(Lure *lure);
 
 // Dips the lure and sends out a ripple.

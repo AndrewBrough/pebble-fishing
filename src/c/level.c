@@ -15,6 +15,7 @@ static const Level s_levels[LEVEL_COUNT] = {
         .fish_speed = FISH_SPEED_DEFAULT,
         .fish_interval = FISH_INTERVAL_DEFAULT,
         .fish_pause = FISH_PAUSE_DEFAULT,
+        .lure_affect_rate = LURE_AFFECT_RATE_DEFAULT,
     },
     [LEVEL_GREEN] = {
         .theme = {
@@ -27,6 +28,7 @@ static const Level s_levels[LEVEL_COUNT] = {
         .fish_speed = FISH_SPEED_DEFAULT,
         .fish_interval = FISH_INTERVAL_DEFAULT,
         .fish_pause = FISH_PAUSE_DEFAULT,
+        .lure_affect_rate = LURE_AFFECT_RATE_DEFAULT,
     },
     [LEVEL_PURPLE] = {
         .theme = {
@@ -39,6 +41,7 @@ static const Level s_levels[LEVEL_COUNT] = {
         .fish_speed = FISH_SPEED_DEFAULT,
         .fish_interval = FISH_INTERVAL_DEFAULT,
         .fish_pause = FISH_PAUSE_DEFAULT,
+        .lure_affect_rate = LURE_AFFECT_RATE_DEFAULT,
     },
 };
 
