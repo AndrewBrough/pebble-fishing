@@ -23,11 +23,22 @@ typedef struct {
   GColor stroke;  // Replaces the colour of every line.
 } ArtStyle;
 
+// The rectangle a drawn piece of art fills, turned to the angle it's drawn at.
+typedef struct {
+  Position centre;
+  int32_t angle;
+  int32_t half_width;  // In 1/8 pixel, like the position.
+  int32_t half_height;
+} ArtBox;
+
 // Returns NULL if the resource can't be loaded.
 Art *art_create(uint32_t resource_id);
 void art_destroy(Art *art);
 
 // How far the art can reach from its centre at any angle, in 1/8 pixel.
 int32_t art_radius(const Art *art, int32_t scale_percent);
+
+ArtBox art_box(const Art *art, Position centre, int32_t angle, int32_t scale_percent);
+bool art_boxes_overlap(const ArtBox *a, const ArtBox *b);
 
 void art_draw(GContext *ctx, Art *art, const ArtStyle *style);

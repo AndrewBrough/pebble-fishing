@@ -73,7 +73,7 @@ tools/           - Scripts run by hand, such as the SVG to PDC converter
 ## Architecture
 
 - `src/c/main.c` starts a random level each time the app opens.
-- `src/c/level.c` is the table of levels (theme, fish size, fish density, fish speed, fish interval, fish pause, lure affect rate, lure cooldown).
+- `src/c/level.c` is the table of levels (theme, fish size, fish density, fish speed, fish interval, fish pause, lure affect rate, lure cooldown, bite rate, catchable move rate).
 - `src/c/game.c` is the game window. `game_start(level)` opens it on any level. It owns the pond, and starts and stops it as the window appears and disappears.
 - `src/c/pond.c` holds the fish and moves them. Each swim is one SDK `Animation` lasting a random interval; when it ends, the fish rests on an `AppTimer` for a random number of intervals, then picks a new target inside the pond.
 - `src/c/art.c` loads a PDC image and draws it at any scale, angle and colour. All copies on screen share one image.
@@ -88,7 +88,11 @@ Each `resources/*.pdc` is generated from the SVG of the same name by `tools/svg2
 
 A 1x fish is half the size of `fish.svg` (`SIZE_AT_1X_PERCENT` in `fish.c`). Each fish gets a random scale from the level's `fish_size`, on top of that base size. Each ripple hits each fish once, as it passes the fish's centre. `lure_affect_rate` is the chance that the hit interrupts the fish's swim or rest and starts a normal swim toward the lure.
 
-There is no level picker or catching yet.
+A fish is catchable when its box, turned to its heading, overlaps the lure's box (`art_boxes_overlap()`). It then waits one interval at a time, and after each one rolls `bite_rate`, then `catchable_move_rate`. Ripples don't interrupt fish that are at the lure or about to be, because that would restart the wait.
+
+On a bite, `game.c` hides the lure. A tap within `HOOK_MS` hooks the fish, which starts catch mode: the other fish fade out and keep swimming unseen, taps do nothing, and the fish is removed after `CATCH_MS`. With no tap the fish is removed straight away, as if it spat the lure. A hooking tap ignores the lure's cooldown and doesn't bob it. Fading covers pixels with water in a 4x4 pattern, because the watch can't blend colours. Caught fish are flagged, not removed from the array, because timers and animations point into it.
+
+There is no level picker yet, and nothing happens when the pond is empty.
 
 Tap gestures need `app_touch_navigation_enable(true)` as well as `window_set_touch_bridge_disabled(window, true)`. With only the second, which is all the SDK docs mention, the recognizer never fires. `pebble` has no command for simulating touch; click the emulator window, or send mouse events to an emulator started with `--vnc`.
 

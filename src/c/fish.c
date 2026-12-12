@@ -14,6 +14,11 @@ int32_t fish_radius(const Art *art, uint16_t scale_percent) {
   return art_radius(art, prv_art_percent(scale_percent));
 }
 
+ArtBox fish_box(const Art *art, const Fish *fish) {
+  return art_box(art, fish->position, fish->heading - ART_HEADING,
+                 prv_art_percent(fish->scale_percent));
+}
+
 void fish_draw(GContext *ctx, Art *art, const Fish *fish, const Theme *theme) {
   art_draw(ctx, art, &(ArtStyle) {
     .centre = fish->position,

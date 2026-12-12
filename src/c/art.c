@@ -92,6 +92,41 @@ int32_t art_radius(const Art *art, int32_t scale_percent) {
   return art->radius * scale_percent / 100 + UNITS_PER_PIXEL;
 }
 
+ArtBox art_box(const Art *art, Position centre, int32_t angle, int32_t scale_percent) {
+  const GSize size = gdraw_command_image_get_bounds_size(art->image);
+  return (ArtBox) {
+    .centre = centre,
+    .angle = angle,
+    .half_width = size.w * UNITS_PER_PIXEL * scale_percent / 200,
+    .half_height = size.h * UNITS_PER_PIXEL * scale_percent / 200,
+  };
+}
+
+// Whether a line along one of a's sides fits between the boxes.
+static bool prv_side_separates(const ArtBox *a, const ArtBox *b) {
+  const int32_t dx = b->centre.x - a->centre.x;
+  const int32_t dy = b->centre.y - a->centre.y;
+  const int32_t sin = sin_lookup(a->angle);
+  const int32_t cos = cos_lookup(a->angle);
+  // The gap between the centres, measured along a's width and height.
+  const int32_t across = abs(dx * cos + dy * sin) / TRIG_MAX_RATIO;
+  const int32_t down = abs(dy * cos - dx * sin) / TRIG_MAX_RATIO;
+
+  // How far b reaches in those directions.
+  const int32_t turn_sin = abs(sin_lookup(b->angle - a->angle));
+  const int32_t turn_cos = abs(cos_lookup(b->angle - a->angle));
+  const int32_t reach_across =
+      (b->half_width * turn_cos + b->half_height * turn_sin) / TRIG_MAX_RATIO;
+  const int32_t reach_down =
+      (b->half_width * turn_sin + b->half_height * turn_cos) / TRIG_MAX_RATIO;
+
+  return across > a->half_width + reach_across || down > a->half_height + reach_down;
+}
+
+bool art_boxes_overlap(const ArtBox *a, const ArtBox *b) {
+  return !prv_side_separates(a, b) && !prv_side_separates(b, a);
+}
+
 void art_draw(GContext *ctx, Art *art, const ArtStyle *style) {
   const int32_t scale = style->scale_percent;
   const int32_t sin = sin_lookup(style->angle);

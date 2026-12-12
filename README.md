@@ -1,6 +1,6 @@
 # Pebble Fishing
 
-A fishing game for Pebble watches, written in C with the Pebble SDK. It currently opens straight into a random level, with two fish swimming around a one-screen pond and a lure in the middle. Tap anywhere, or press SELECT, to bob the lure and send out a ripple. There is no catching yet.
+A fishing game for Pebble watches, written in C with the Pebble SDK. It currently opens straight into a random level, with three fish swimming around a one-screen pond and a lure in the middle. Tap anywhere, or press SELECT, to bob the lure and send out a ripple. A fish that stops on the lure may bite it, which hides the lure. Tap within 1 second to hook the fish, and it's caught 3 seconds later. Otherwise it spits the lure and is gone for good.
 
 | Watch | Platform name | Screen |
 | --- | --- | --- |
@@ -70,6 +70,8 @@ Levels are listed in `src/c/level.c`. Each one sets:
 - `fish_pause`: the fewest and most intervals a fish rests between swims.
 - `lure_affect_rate`: the percent chance that a ripple draws a fish it hits toward the lure.
 - `lure_cooldown`: the longest wait between bobs, in milliseconds. The lure is also ready again as soon as the backlight goes off.
+- `bite_rate`: the percent chance that a fish waiting at the lure bites, checked after each interval.
+- `catchable_move_rate`: the percent chance that a fish at the lure swims off, if it didn't bite.
 - `fish_size`: the smallest and largest fish, in percent of the normal size. Each fish gets a random size in this range.
 
 The defaults are at the top of `src/c/level.h`.

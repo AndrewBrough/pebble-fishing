@@ -1,7 +1,5 @@
 #include "lure.h"
 
-#include "art.h"
-
 // How a bob changes the lure's size: down, up a little too far, then back.
 #define BOB_LOW_PERCENT 70
 #define BOB_HIGH_PERCENT 115
@@ -29,6 +27,7 @@ struct Lure {
   Art *art;
   int32_t scale_percent;
   Animation *bob;  // NULL unless bobbing.
+  bool hidden;
   Ripple ripples[MAX_RIPPLES];
   uint8_t next_ripple;
 };
@@ -36,6 +35,11 @@ struct Lure {
 static GPoint prv_centre(const Lure *lure) {
   const GSize size = layer_get_bounds(lure->layer).size;
   return GPoint(size.w / 2, size.h / 2);
+}
+
+static Position prv_position(const Lure *lure) {
+  const GPoint centre = prv_centre(lure);
+  return (Position) { .x = centre.x * UNITS_PER_PIXEL, .y = centre.y * UNITS_PER_PIXEL };
 }
 
 // The distance from the lure to the furthest visible point.
@@ -170,6 +174,15 @@ void lure_stop(Lure *lure) {
   }
 }
 
+void lure_set_hidden(Lure *lure, bool hidden) {
+  lure->hidden = hidden;
+  layer_mark_dirty(lure->layer);
+}
+
+ArtBox lure_box(const Lure *lure) {
+  return art_box(lure->art, prv_position(lure), 0, 100);
+}
+
 void lure_draw(Lure *lure, GContext *ctx) {
   const GPoint centre = prv_centre(lure);
 
@@ -185,8 +198,11 @@ void lure_draw(Lure *lure, GContext *ctx) {
     }
   }
 
+  if (lure->hidden) {
+    return;
+  }
   art_draw(ctx, lure->art, &(ArtStyle) {
-    .centre = { .x = centre.x * UNITS_PER_PIXEL, .y = centre.y * UNITS_PER_PIXEL },
+    .centre = prv_position(lure),
     .scale_percent = lure->scale_percent,
     .fill = GColorClear,
     .stroke = GColorBlack,

@@ -4,6 +4,17 @@
 #include "lure.h"
 #include "pond.h"
 
+// How long the player has to hook a fish after it bites.
+#define HOOK_MS 1000
+// How long a hooked fish stays on the lure before it's caught.
+#define CATCH_MS 3000
+
+typedef enum {
+  PHASE_LURING,
+  PHASE_BITE,   // A fish is on the lure. A tap hooks it.
+  PHASE_CATCH,  // The fish is hooked.
+} Phase;
+
 typedef struct {
   const Level *level;
   Layer *pond_layer;
@@ -11,6 +22,8 @@ typedef struct {
   Lure *lure;
   Recognizer *tap;
   AppTimer *cooldown;  // NULL when the lure is ready to bob.
+  Phase phase;
+  AppTimer *phase_timer;  // NULL while luring.
 } Game;
 
 static void prv_pond_update_proc(Layer *layer, GContext *ctx) {
@@ -45,11 +58,47 @@ static void prv_backlight_handler(bool on) {
   }
 }
 
-static void prv_bob(Window *window) {
-  Game *game = window_get_user_data(window);
+static void prv_bob(Game *game) {
   if (game->lure && !game->cooldown) {
     lure_bob(game->lure);
     game->cooldown = app_timer_register(game->level->lure_cooldown, prv_cooldown_done, game);
+  }
+}
+
+// The fish leaves the pond for good, whether it was caught or spat the lure.
+static void prv_fish_gone(void *context) {
+  Game *game = context;
+  game->phase = PHASE_LURING;
+  game->phase_timer = NULL;
+  pond_remove_biter(game->pond);
+  lure_set_hidden(game->lure, false);
+}
+
+static void prv_bite_handler(void *context) {
+  Game *game = context;
+  game->phase = PHASE_BITE;
+  game->phase_timer = app_timer_register(HOOK_MS, prv_fish_gone, game);
+  lure_set_hidden(game->lure, true);
+}
+
+static void prv_hook(Game *game) {
+  game->phase = PHASE_CATCH;
+  app_timer_cancel(game->phase_timer);
+  game->phase_timer = app_timer_register(CATCH_MS, prv_fish_gone, game);
+  pond_hook_biter(game->pond);
+}
+
+static void prv_player_action(Window *window) {
+  Game *game = window_get_user_data(window);
+  switch (game->phase) {
+    case PHASE_LURING:
+      prv_bob(game);
+      break;
+    case PHASE_BITE:
+      prv_hook(game);
+      break;
+    case PHASE_CATCH:
+      break;
   }
 }
 
@@ -57,12 +106,12 @@ static void prv_tap_handler(const Recognizer *recognizer, RecognizerEvent event)
   if (event == RecognizerEvent_Completed) {
     // The SDK can't hand us the user data given to a recognizer. Only the top
     // window gets taps, so that window is the game.
-    prv_bob(window_stack_get_top_window());
+    prv_player_action(window_stack_get_top_window());
   }
 }
 
 static void prv_select_handler(ClickRecognizerRef recognizer, void *context) {
-  prv_bob(context);
+  prv_player_action(context);
 }
 
 // Touch can be turned off in the watch's settings, so SELECT works too.
@@ -83,6 +132,9 @@ static void prv_window_load(Window *window) {
 
   game->pond = pond_create(game->level, game->pond_layer);
   game->lure = lure_create(game->pond_layer, game->pond);
+  if (game->pond && game->lure) {
+    pond_set_lure(game->pond, lure_box(game->lure), prv_bite_handler, game);
+  }
 
   // Gestures only reach an app that opts in. Turning off the bridge for this
   // window then stops the system turning them into button presses.
@@ -104,6 +156,10 @@ static void prv_window_disappear(Window *window) {
   Game *game = window_get_user_data(window);
   backlight_service_unsubscribe();
   prv_reset_cooldown(game);
+  if (game->phase_timer) {
+    app_timer_cancel(game->phase_timer);
+    prv_fish_gone(game);
+  }
   if (game->pond) {
     pond_stop(game->pond);
   }
